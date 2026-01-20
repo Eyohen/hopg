@@ -145,7 +145,7 @@ export default function ProductsPage() {
   };
 
   const handlePhone = () => {
-    window.location.href = 'tel:08134110122';
+    window.location.href = 'tel:07043340583';
     setShowContactModal(false);
   };
 
@@ -742,7 +742,7 @@ export default function ProductsPage() {
                 </div>
                 <div className="flex-1 text-left">
                   <div className="font-semibold text-gray-900">WhatsApp</div>
-                  <div className="text-sm text-gray-600">08134110122</div>
+                  <div className="text-sm text-gray-600">07043340583</div>
                 </div>
               </button>
 
@@ -755,7 +755,7 @@ export default function ProductsPage() {
                 </div>
                 <div className="flex-1 text-left">
                   <div className="font-semibold text-gray-900">Phone Call</div>
-                  <div className="text-sm text-gray-600">08134110122</div>
+                  <div className="text-sm text-gray-600">07043340583</div>
                 </div>
               </button>
 

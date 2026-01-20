@@ -86,7 +86,8 @@ export default function ProductsContent({
         } else {
           const error = await response.json().catch(() => ({ message: 'Unknown error' }));
           console.error('Delete failed:', error);
-          alert('Failed to delete product: ' + (error.message || `Server returned ${response.status}`));
+          const errorMessage = error.details || error.message || `Server returned ${response.status}`;
+          alert(errorMessage);
         }
       } catch (error) {
         console.error('Error deleting product:', error);
