@@ -1,7 +1,7 @@
 import React from 'react';
-import { 
-  DollarSign, ShoppingCart, Users, Package, ArrowUp, ArrowDown, 
-  TrendingUp, BarChart3, PieChart as PieChartIcon 
+import {
+  DollarSign, ShoppingCart, Users, Package, ArrowUp, ArrowDown,
+  TrendingUp, BarChart3, PieChart as PieChartIcon, AlertTriangle
 } from 'lucide-react';
 
 // Simple Pie Chart Component
@@ -127,6 +127,14 @@ export default function DashboardContent({ data, loading, getStatusColor, produc
       color: 'bg-purple-500'
     },
     {
+      title: 'Total Dumps',
+      value: stats?.totalDumps?.toLocaleString() || '0',
+      change: '',
+      trend: 'neutral',
+      icon: AlertTriangle,
+      color: 'bg-amber-500'
+    },
+    {
       title: 'Active Products',
       value: products?.length?.toString() || '0',
       change: '-2.4%',
@@ -154,18 +162,20 @@ export default function DashboardContent({ data, loading, getStatusColor, produc
         <p className="text-gray-600 mt-1">Welcome back! Here's what's happening with your store today.</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
         {statsData.map((stat, index) => (
           <div key={index} className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
             <div className="flex items-center justify-between mb-4">
               <div className={`${stat.color} p-3 rounded-lg`}>
                 <stat.icon className="h-6 w-6 text-white" />
               </div>
-              <span className={`flex items-center text-sm font-medium ${stat.trend === 'up' ? 'text-green-600' : 'text-red-600'
-                }`}>
-                {stat.change}
-                {stat.trend === 'up' ? <ArrowUp className="h-4 w-4 ml-1" /> : <ArrowDown className="h-4 w-4 ml-1" />}
-              </span>
+              {stat.change && (
+                <span className={`flex items-center text-sm font-medium ${stat.trend === 'up' ? 'text-green-600' : 'text-red-600'
+                  }`}>
+                  {stat.change}
+                  {stat.trend === 'up' ? <ArrowUp className="h-4 w-4 ml-1" /> : <ArrowDown className="h-4 w-4 ml-1" />}
+                </span>
+              )}
             </div>
             <h3 className="text-2xl font-bold text-gray-900">{stat.value}</h3>
             <p className="text-gray-600 text-sm mt-1">{stat.title}</p>
