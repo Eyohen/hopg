@@ -73,7 +73,8 @@ export const CartProvider = ({ children }) => {
         setCartItems(data.cartItems || []);
         updateCartCount(data.cartItems || []);
       } else if (response.status === 401) {
-        // User not authenticated, load guest cart
+        // Stored token is expired/invalid - drop it and load guest cart
+        localStorage.removeItem('token');
         const guestItems = getGuestCart();
         setCartItems(guestItems);
         updateCartCount(guestItems);
@@ -95,11 +96,49 @@ export const CartProvider = ({ children }) => {
     setCartCount(count);
   };
 
+  // Add item to the guest (localStorage) cart
+  const addToGuestCart = (product, quantity, selectedFlavor, selectedSize) => {
+    const guestItems = getGuestCart();
+    const sessionId = getSessionId();
+
+    const existingItemIndex = guestItems.findIndex(item =>
+      item.productId === product.id &&
+      item.selectedFlavor === selectedFlavor &&
+      item.selectedSize === selectedSize
+    );
+
+    if (existingItemIndex >= 0) {
+      guestItems[existingItemIndex].quantity += quantity;
+    } else {
+      guestItems.push({
+        id: `guest-${sessionId}-${product.id}-${selectedFlavor || 'none'}-${selectedSize || 'none'}`,
+        productId: product.id,
+        quantity,
+        selectedFlavor,
+        selectedSize,
+        product: {
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          originalPrice: product.originalPrice,
+          imageUrl: product.imageUrl,
+          brand: product.brand
+        }
+      });
+    }
+
+    saveGuestCart(guestItems);
+    setCartItems(guestItems);
+    updateCartCount(guestItems);
+
+    return { success: true, message: 'Item added to cart!' };
+  };
+
   // Add item to cart
   const addToCart = async (product, quantity = 1, selectedFlavor = null, selectedSize = null) => {
     try {
       setLoading(true);
-      
+
       if (isLoggedIn()) {
         // Authenticated user - use API
         const token = localStorage.getItem('token');
@@ -120,50 +159,17 @@ export const CartProvider = ({ children }) => {
         if (response.ok) {
           await fetchCartItems(); // Refresh cart
           return { success: true, message: 'Item added to cart!' };
+        } else if (response.status === 401) {
+          // Stored token is expired/invalid - drop it and fall back to the guest cart
+          localStorage.removeItem('token');
+          return addToGuestCart(product, quantity, selectedFlavor, selectedSize);
         } else {
           const data = await response.json();
           return { success: false, message: data.message || 'Failed to add item to cart' };
         }
       } else {
         // Guest user - use localStorage
-        const guestItems = getGuestCart();
-        const sessionId = getSessionId();
-        
-        // Check if item already exists
-        const existingItemIndex = guestItems.findIndex(item => 
-          item.productId === product.id && 
-          item.selectedFlavor === selectedFlavor && 
-          item.selectedSize === selectedSize
-        );
-
-        if (existingItemIndex >= 0) {
-          // Update quantity
-          guestItems[existingItemIndex].quantity += quantity;
-        } else {
-          // Add new item
-          const newItem = {
-            id: `guest-${sessionId}-${product.id}-${selectedFlavor || 'none'}-${selectedSize || 'none'}`,
-            productId: product.id,
-            quantity,
-            selectedFlavor,
-            selectedSize,
-            product: {
-              id: product.id,
-              name: product.name,
-              price: product.price,
-              originalPrice: product.originalPrice,
-              imageUrl: product.imageUrl,
-              brand: product.brand
-            }
-          };
-          guestItems.push(newItem);
-        }
-
-        saveGuestCart(guestItems);
-        setCartItems(guestItems);
-        updateCartCount(guestItems);
-        
-        return { success: true, message: 'Item added to cart!' };
+        return addToGuestCart(product, quantity, selectedFlavor, selectedSize);
       }
     } catch (error) {
       console.error('Error adding to cart:', error);
