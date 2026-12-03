@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Mail, Lock, Shield, ArrowRight } from 'lucide-react';
+import { URL } from '../url';
 
 export default function AdminLogin() {
   const [formData, setFormData] = useState({
@@ -9,8 +10,6 @@ export default function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-
-  const URL = 'http://localhost:5000';
 
   const handleChange = (e) => {
     const { name, value } = e.target;

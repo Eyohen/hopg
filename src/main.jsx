@@ -5,7 +5,9 @@ import './index.css'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { BrowserRouter } from 'react-router-dom'
 import { CartProvider } from './context/CartContext.jsx'
+import { installAuthInterceptor } from './utils/authInterceptor.js'
 
+installAuthInterceptor()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
